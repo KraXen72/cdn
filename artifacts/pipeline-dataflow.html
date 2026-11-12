@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DWN · Pipeline dataflow</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#100f0f;--panel:#1c1b1a;--line:#575653;--text:#e6e4d9;--muted:#b7b5ac;--cyan:#3aa99f;--purple:#a699d0;--border:#403e3c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}header{position:sticky;top:0;z-index:2;background:#100f0ff5;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:24px}h1{font-size:19px;margin:0}header span{color:var(--muted)}button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer}button[aria-pressed=true],button[aria-selected=true]{border-color:var(--cyan);color:var(--cyan)}button[aria-selected=true]{background:#192b29}.tabs{display:flex;gap:6px}#deps{margin-left:auto}.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;max-width:1540px;margin:auto}.diagram{padding:20px 0 30px;overflow:auto}svg{display:block;width:100%;min-width:740px}aside{position:sticky;top:69px;align-self:start;padding:24px 22px;max-height:calc(100vh - 69px);overflow:auto;border-left:1px solid var(--border)}h2{font-size:20px;margin:0 0 8px}h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:25px 0 8px}p{margin:8px 0 15px}code{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--cyan)}.transfer{border-top:1px solid var(--border);padding:10px 0}.transfer span{display:block;font-size:13px;color:var(--muted)}.note{color:var(--muted);font-size:14px}.stage{cursor:pointer;outline:none}.stage rect{fill:var(--panel);stroke:var(--border);stroke-width:1.5;rx:7}.stage:hover rect,.stage:focus rect{stroke:var(--cyan)}.stage.selected rect{stroke:var(--cyan);stroke-width:2;fill:#192b29}.stage text{fill:var(--text);font-size:16px}.stage .sub{fill:var(--muted);font-size:13px}.edge path{fill:none;stroke:var(--cyan);stroke-width:1.6;marker-end:url(#arrow)}.edge text{fill:var(--cyan);font:13px ui-monospace,monospace;paint-order:stroke;stroke:var(--bg);stroke-width:6;stroke-linejoin:round}.edge.dep path{stroke:var(--purple);stroke-dasharray:5 4;marker-end:url(#dependency)}.edge.dep text{fill:var(--purple)}.edge.dim{opacity:.13}.stage.dim{opacity:.35}.edge.active path{stroke-width:2.7}.hidden{display:none}.legend{font-size:13px;color:var(--muted)}.legend b{color:var(--cyan);font-weight:400}.legend em{color:var(--purple);font-style:normal}.legend strong{color:var(--text)}footer{padding:14px 24px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:relative;top:0;border-left:0;border-top:1px solid var(--border);max-height:none}header{flex-wrap:wrap;gap:8px 16px}header span{display:none}}
+svg{min-width:1120px}.edge text{font-size:15px}.stage .sub{font-size:15px}
+.edge{cursor:pointer}.edge path.hit{stroke:transparent!important;stroke-width:18!important;stroke-dasharray:none!important;marker-end:none!important;pointer-events:stroke}.edge text{pointer-events:all}.edge.hovered{opacity:1}.edge.hovered path:not(.hit){stroke-width:3}.edge.hovered text{font-weight:600}
+.stage.changed:not(.selected):not(:hover):not(:focus) rect{stroke:#878580}.stage.changed rect{stroke-width:2.5}.stage.changed text:not(.sub){font-weight:650}.stage.unchanged:not(.selected) rect{fill:transparent}.stage.unchanged text:not(.sub){fill:var(--muted)}.stage.unchanged .sub{fill:#878580}
+.flow{display:none;list-style:none;margin:0;padding:0}.flow svg{display:block;flex:none;width:16px;min-width:0}.card{border:1px solid var(--border);border-radius:7px;background:var(--panel)}.card-head{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:7px}.card-head .title{display:block;font-size:16px}.card-head .sub{display:block;color:var(--muted);font-size:14px}.card.changed{border-width:2px;border-color:#878580}.card.changed .title{font-weight:650}.card.unchanged{background:transparent}.card.unchanged .title{color:var(--muted)}.card.unchanged .sub{color:#878580}.card.open{border-color:var(--cyan);background:#192b29}.card-detail{padding:0 12px 6px}.card-detail h3{margin:14px 0 6px}.sides{list-style:none;margin:0;padding:0 12px 10px;font-size:13px;color:var(--purple)}.sides li{display:flex;gap:8px;align-items:center;padding:2px 0}.sides code{color:var(--purple)}.sides .from{display:block;color:var(--muted)}.hop{display:flex;align-items:center;gap:10px;padding:2px 0 2px 16px;min-height:40px}.hop code{font-size:13px}.hop span{color:var(--muted);font-size:14px}
+@media(max-width:900px){.layout{display:flex;flex-direction:column}.diagram>svg:not(#markers){display:none}.flow:not(.hidden){display:block}.diagram{padding:12px 14px 24px;overflow:visible}aside{order:-1;position:static;max-height:none;border:0;border-bottom:1px solid var(--border);padding:10px 14px}aside>h3,#detail{display:none}header{padding:10px 14px;gap:8px 10px}h1{font-size:17px;flex:1 1 100%}.tabs{flex:1 1 100%}.tabs button{flex:1}#deps{margin-left:0}header button{font-size:14px;padding:6px 10px}footer{padding:12px 14px}}
+</style></head><body>
+<header><h1>DWN / Pipeline dataflow</h1><div class="tabs" role="tablist"><button role="tab" id="tab-current" aria-selected="true" aria-controls="current">1 · Current</button><button role="tab" id="tab-planned" aria-selected="false" aria-controls="planned">2 · Planned refactor</button></div><span id="subtitle"></span><button id="deps" aria-pressed="true">Side inputs: on</button><button id="reset">Reset selection</button></header>
+<div class="layout"><main class="diagram">
+<svg id="markers" width="0" height="0" style="position:absolute;min-width:0" aria-hidden="true"></svg>
+<svg id="current" role="tabpanel" aria-labelledby="tab-current"></svg>
+<svg id="planned" role="tabpanel" aria-labelledby="tab-planned" class="hidden"></svg>
+<ol class="flow" id="flow-current" aria-label="Current pipeline stages"></ol>
+<ol class="flow hidden" id="flow-planned" aria-label="Planned pipeline stages"></ol>
+</main>
+<aside><div class="legend" id="legend"></div><h3>Inspect the flow</h3><div id="detail"></div></aside></div>
+<footer>Settings, area bounds and run identifiers omitted. Validation raises on contract failure; it does not transform the graph. Correction replay runs only with --patch-journal.</footer>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,text){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;return n}
+
+const views={
+current:{
+subtitle:'Production runner · current implementation',
+legend:'<b>Solid</b> main transfer · <em>Dashed</em> side input',
+initial:'<h2>Stages carry data in memory</h2><p>Select a stage to highlight its inputs and outputs, with the exact variables and contract objects.</p><p class="note">Arrow labels name the payload. Artifact-based stages also use in-memory contexts to read and write the actual geometry.</p><h3>OSM is not fused</h3><p class="note">The runner fetches OSM but only records its folder as provenance. It does not pass OSM features to transformation or fusion.</p><h3>Persistence</h3><p class="note">Stage GeoPackages are checkpoints, not the normal stage-to-stage transport. Resume loads those checkpoints; connectivity rules are recomputed.</p><h3>Source</h3><code>pipeline_tools/run_pipeline.py<br>run_stages() · main() · write_outputs()</code>',
+height:2020,
+nodes:[
+['bgt','01 · fetch_bgt','Cache or download GeoPackages',20,'fetch_bgt_if_needed(settings) returns the cached BGT folder. Acquisition reads its layers.'],
+['acq','03 · acquisition','Read BGT features',145,'bgt_acquisition_stage() reads raw BGT features into source batches.'],
+['transform','04 · transformation','Normalize source surfaces',270,'transformation_stage(TransformationInput(...)) produces surfaces with their source identifiers.'],
+['fusion','05 · fusion','Classify and combine surfaces',395,'fusion_stage(FusionInput(...)) receives transformed surfaces and raw acquired features. Nearby-surface merging is disabled in this runner.'],
+['rules','06 · connectivity_rules','Approve joins; prepare outlines',520,'connectivity_rules_stage() uses original footpaths, surrounding surfaces and walking heights. SharedFootpaths carries working surfaces, source membership and the join plan.'],
+['skeleton','07 · skeletonization','Extract raw centerlines',645,'SkeletonizationInput holds a surface artifact. InMemorySkeletonizationContext supplies shared.surfaces and retains centerlines and QA findings.'],
+['cleanup','08 · skeletonization_cleanup','Restore borders; clean lines',770,'The runner currently labels this stage "cleanup". restore_footpath_sources() runs before it. SkeletonizationCleanupInput references the centerline artifact; the cleanup context contains source-restored lines.'],
+['nav','09 · navigation_generation','Corridors and open-area networks',895,'apply_navigation_adjustments(cleaned_centerlines, shared, settings) returns centerlines and navigation diagnostics. It can update shared.join_plan decisions.'],
+['remaining','10 · remaining_connections','Realize approved joins',1020,'Source membership is restored again. add_remaining_connections() receives original paths, navigation centerlines, the join plan and merged join IDs. Approved joins lost during navigation are restored before this call.'],
+['graph','11 · graph_construction','Build nodes and edges',1145,'make_graph_construction_input() creates the contract input. InMemoryGraphContext supplies centerlines and retains the resulting GraphBuild.'],
+['validate','12 · validation','Check graph contract',1270,'validate_graph(graph, ...) raises if the graph breaks its contract. The graph is unchanged on success.'],
+['result','Assemble PipelineResult','Graph, surfaces, lines, QA, settings',1395,'run_stages() bundles the graph, centerlines, original and working surfaces, aggregated QA, source folders and settings into PipelineResult.'],
+['corrections','Optional · corrections','Apply saved patch journal',1520,'main() calls replay_journal() only when --patch-journal is supplied, then replaces result.graph and adds patch QA. The generated baseline is retained for export.'],
+['export','13 · export','Write graph and viewer datasets',1770,'write_outputs() writes dwn.gpkg, GeoJSON files, full_graph.geojson and the viewer dataset. With corrections it also writes effective_graph.geojson. main() writes run.json.'],
+['osm','02 · fetch_osm','Provenance only',20,'fetch_osm_if_needed() returns Path, or the runner uses None when no OSM data exists. The folder is recorded in the result; OSM features do not enter generation.'],
+['height','Height lookup','Cached / fetched height data',520,'WalkingHeights(paths, fused.features, HeightSource(...)) is passed as the height_reader to connectivity rules.'],
+['journal','Correction journal','Saved patch operations',1520,'load_journal(patch_journal) reads the optional patch journal for ordered correction replay.']
+],
+edges:[
+['journal','corrections','journal','Loaded patch journal passed to replay_journal().','dep',0,33,'gap'],
+['bgt','acq','bgt_data_folder: Path','Folder containing cached BGT GeoPackages. Acquisition reads the cache using the same acquisition settings.'],
+['acq','transform','acquired: AcquisitionOutput','TransformationInput.acquisition; batches contain AcquiredFeatureBatch records.'],
+['transform','fusion','transformed: TransformationOutput','FusionInput.transformation; crs + features: list[SurfaceFeature].'],
+['fusion','rules','paths, context: list[SurfaceFeature]','Filtered from fused.features into original footpaths and non-footpath context.'],
+['rules','skeleton','shared.surfaces: list[SurfaceFeature]','make_surface_artifact() → SkeletonizationInput; InMemorySkeletonizationContext supplies the geometry.'],
+['skeleton','cleanup','centerlines + centerline_artifact','skeleton_context.centerlines: list[Centerline], source-restored into cleanup context; skeleton_output.centerline_artifact is the input reference.'],
+['cleanup','nav','cleaned_centerlines: list[Centerline]','cleanup_context.cleaned_centerlines passed directly to apply_navigation_adjustments().'],
+['nav','remaining','centerlines: list[Centerline]','Source-restored before add_remaining_connections().'],
+['remaining','graph','centerlines: list[Centerline]','Passed through make_graph_construction_input() and InMemoryGraphContext.'],
+['graph','validate','graph: GraphBuild','graph_context.written_graph; validated using graph_output.run and graph settings.'],
+['validate','result','graph: GraphBuild','Unchanged, validated graph stored as PipelineResult.graph.'],
+['result','corrections','result.graph: GraphBuild','Generated baseline passed to replay_journal() if a journal is supplied.'],
+['corrections','export','result: PipelineResult + baseline','Updated result contains the effective graph and patch QA. Original GraphBuild is retained separately.'],
+['result','export','result: PipelineResult (no journal)','Without --patch-journal, the result is exported unchanged.','dep',270],
+['acq','fusion','acquired: AcquisitionOutput','FusionInput.acquisition provides raw source-feature metadata.','dep',275],
+['rules','cleanup','shared: SharedFootpaths','restore_footpath_sources() uses source membership; cleanup also receives working surface geometries.','dep',230],
+['rules','nav','shared: SharedFootpaths','Working surfaces, source membership, join decisions and connection settings.','dep',180],
+['rules','remaining','join_plan + merged_joins','shared.join_plan: FootpathJoinPlan; shared.merged_joins: set[str], adjusted for unrealized navigation joins.','dep',130],
+['fusion','remaining','paths: list[SurfaceFeature]','Original fused footpaths intersecting the requested area.','dep',80],
+['osm','result','osm_data_folder: Path | None','Provenance only; no OSM-feature transfer into generation.','dep',30],
+['height','rules','WalkingHeights','Passed as height_reader; backed by HeightSource.','dep'],
+['fusion','result','fused.features','Original footpaths and traffic islands are retained for export.','aux'],
+['rules','result','shared.surfaces','Working footpath surfaces become result.footpath_surfaces.','aux'],
+['skeleton','result','qa_findings: list[QAFinding]','Skeleton QA is aggregated into result.qa_findings.','aux'],
+['cleanup','result','qa_findings: list[QAFinding]','Cleanup QA is aggregated into result.qa_findings.','aux'],
+['nav','result','navigation_diagnostics: list[dict]','Navigation classifications and settings are stored in result.settings.','aux'],
+['remaining','result','centerlines + join_findings','Final centerlines and connection QA are retained in PipelineResult.','aux'],
+['graph','result','graph.qa_findings','Construction QA is aggregated; validation findings are already a subset.','aux']
+]},
+planned:{
+subtitle:'Planned refactor · linear handoffs',
+legend:'<b>Solid</b> main transfer · <em>Dashed</em> side input<br><strong>Bold outline</strong> changed stage · faded: unchanged',
+initial:'<h2>Each stage takes the previous output</h2><p>From connectivity_rules onward, every stage receives its predecessor\'s output as <code>stage_input</code> and returns the next one. No stage reaches back to an earlier runner variable.</p><h3>One centerline handoff</h3><p class="note"><code>CenterlineResult</code> holds the current centerlines, the <code>SharedFootpaths</code> still needed downstream, and the QA findings from that step.</p><h3>No storage contexts</h3><p class="note">The in-memory contexts and synthetic artifact references are removed. The runner still saves and loads checkpoints, in the same formats.</p><h3>Run output</h3><p class="note">The runner collects each step\'s QA findings, navigation diagnostics and surfaces for export. Later stages do not read that collection.</p><h3>Plan</h3><code>_artifacts/pipeline-contract-refactor-plan.md</code>',
+height:2200,
+changed:['rules','skeleton','restore1','assess1','cleanup','nav','restore2','assess2','remaining','graph','validate'],
+nodes:[
+['bgt','01 · fetch_bgt','Cache or download GeoPackages',20,'Unchanged. fetch_bgt_if_needed(settings) returns the cached BGT folder.'],
+['acq','03 · acquisition','Read BGT features',145,'Unchanged. bgt_acquisition_stage() reads raw BGT features into source batches.'],
+['transform','04 · transformation','Normalize source surfaces',270,'Unchanged. transformation_stage() produces surfaces with their source identifiers.'],
+['fusion','05 · fusion','Classify and combine surfaces',395,'Unchanged. fusion_stage() still receives raw acquired features alongside transformed surfaces; removing that dependency is outside this refactor.'],
+['rules','06 · connectivity_rules','Approve joins; prepare outlines',520,'connectivity_rules_stage() returns SharedFootpaths, now also carrying the original paths and the connection area that later stages need.'],
+['skeleton','07 · skeletonization','Extract raw centerlines',645,'skeletonization_stage(stage_input: SharedFootpaths, settings, run) -> CenterlineResult. Reads stage_input.surfaces directly; no context or artifact reference.'],
+['restore1','08 · restore_footpath_sources','Split lines at source borders',770,'Restores original source IDs and levels before smoothing, so source-border crossings survive. No longer changes connection decisions.'],
+['assess1','09 · assess_skeleton_connections','Check joins; record approvals',895,'Thin wrapper around connection_assessment_checkpoint(). Then records the joins still approved before navigation.'],
+['cleanup','10 · skeletonization_cleanup','Smooth lines; bridge gaps',1020,'skeletonization_cleanup_stage(stage_input: CenterlineResult, settings, run) -> CenterlineResult. Derives surface geometries from stage_input.footpaths.surfaces.'],
+['nav','11 · navigation_generation','Corridors and open-area networks',1145,'apply_navigation_adjustments(stage_input: CenterlineResult, settings) returns a CenterlineResult and navigation diagnostics.'],
+['restore2','12 · restore_footpath_sources','Attribute navigation lines',1270,'Same function as stage 08. Restores source IDs and levels on lines created by navigation.'],
+['assess2','13 · assess_navigation_connections','Check joins; prepare retries',1395,'Thin wrapper around the same connection_assessment_checkpoint(). Then marks approved joins that navigation left disconnected for retry.'],
+['remaining','14 · remaining_connections','Realize approved joins',1520,'add_remaining_connections(stage_input: CenterlineResult, settings, run) -> CenterlineResult. Reads paths, join plan and connection area from stage_input.footpaths.'],
+['graph','15 · graph_construction','Build nodes and edges',1645,'graph_construction_stage(stage_input: CenterlineResult, settings, run) -> GraphBuild. Reads stage_input.centerlines and returns the graph directly.'],
+['validate','16 · validation','Check graph contract',1770,'validate_graph() raises if the graph breaks its contract. Receives the GraphBuild returned by graph construction.'],
+['corrections','Optional · corrections','Apply saved patch journal',1895,'Unchanged. replay_journal() runs only when --patch-journal is supplied and returns the corrected graph, patch QA and patch statuses.'],
+['export','17 · export','Write graph and viewer datasets',2020,'Unchanged. Writes dwn.gpkg, GeoJSON files, the viewer dataset and run.json. With corrections, writes both the baseline and corrected graph.'],
+['osm','02 · fetch_osm','Provenance only',20,'Unchanged. Returns the OSM folder, or None when no OSM data exists. Only recorded as provenance.'],
+['height','Height lookup','Cached / fetched height data',520,'Unchanged. WalkingHeights is passed as the height_reader to connectivity_rules.'],
+['journal','Correction journal','Saved patch operations',1895,'Unchanged. load_journal(patch_journal) reads the optional patch journal.']
+],
+edges:[
+['journal','corrections','journal','Loaded patch journal passed to replay_journal().','dep',0,33,'gap'],
+['bgt','acq','bgt_data_folder: Path','Folder containing cached BGT GeoPackages.'],
+['acq','transform','AcquisitionOutput','Batches of raw BGT features.'],
+['transform','fusion','TransformationOutput','crs + features: list[SurfaceFeature].'],
+['fusion','rules','FusionOutput','Fused surfaces; original footpaths and surrounding context are selected from them as today.'],
+['rules','skeleton','SharedFootpaths','Working surfaces, source membership, join plan, merged joins, settings, original paths and connection area.'],
+['skeleton','restore1','CenterlineResult','Raw centerlines, the unchanged SharedFootpaths, and skeletonization QA findings.'],
+['restore1','assess1','CenterlineResult','Centerlines split at original source borders, with source IDs and levels restored. Connection decisions unchanged.'],
+['assess1','cleanup','CenterlineResult','Updated connection assessment; approved_before_navigation recorded in footpaths. Earlier results are not mutated.'],
+['cleanup','nav','CenterlineResult','Smoothed and gap-cleaned centerlines, with cleanup QA findings.'],
+['nav','restore2','CenterlineResult','Corridor and open-area centerlines. Navigation diagnostics go to the runner for export.'],
+['restore2','assess2','CenterlineResult','Navigation lines with source IDs and levels restored.'],
+['assess2','remaining','CenterlineResult','Updated assessment; approved joins lost during navigation are marked for retry.'],
+['remaining','graph','CenterlineResult','Final centerlines, including connectors for the remaining approved joins, with connection QA findings.'],
+['graph','validate','GraphBuild','Nodes, edges, summary and construction QA findings, returned directly.'],
+['validate','corrections','GraphBuild (journal supplied)','Validated generated graph passed to replay_journal().'],
+['corrections','export','corrected GraphBuild + patch statuses','Effective graph and patch QA. The generated graph is also exported as the baseline.'],
+['validate','export','GraphBuild (uncorrected)','Without a journal, the validated graph is exported directly. With a journal, it is exported as the baseline.','dep',270,46,'side'],
+['acq','fusion','AcquisitionOutput (existing dependency)','FusionInput.acquisition still provides raw source-feature metadata. Removing it is outside this refactor.','dep',275],
+['osm','export','osm_data_folder: Path | None','Provenance only; recorded in run.json.','dep',30,20,'lane'],
+['height','rules','WalkingHeights','Passed as height_reader; backed by HeightSource.','dep'],
+['fusion','export','original surfaces + traffic islands','Collected by the runner for export.','aux'],
+['skeleton','export','qa_findings','Collected by the runner from CenterlineResult.qa_findings.','aux'],
+['cleanup','export','qa_findings','Collected by the runner from CenterlineResult.qa_findings.','aux'],
+['nav','export','navigation diagnostics','Collected by the runner and stored in run settings.','aux'],
+['remaining','export','centerlines + qa_findings + footpath surfaces','Final centerlines, connection QA and working footpath surfaces, collected by the runner.','aux'],
+['graph','export','GraphBuild.qa_findings','Construction QA, collected by the runner.','aux']
+]}
+};
+
+const LEFT=new Set(['osm']),RIGHT=new Set(['height','journal']);
+// marker sizes are in user units, so thicker hovered/active strokes keep the same arrowheads
+const markers='<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3aa99f"/></marker><marker id="dependency" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a699d0"/></marker></defs>';
+let active=views.current;
+
+function build(id){
+	const view=views[id];
+	view.id=id;
+	view.svg=document.getElementById(id);
+	view.selected=null;
+	view.byId=Object.fromEntries(view.nodes.map(n=>[n[0],n]));
+	view.edges=view.edges.map(([a,b,label,detail,kind='main',lane=0,entry=33,labelAt='entry'])=>({a,b,label,detail,kind,lane,entry,labelAt}));
+	const svg=view.svg;
+	svg.setAttribute('viewBox',`0 0 1120 ${view.height}`);
+	svg.setAttribute('aria-label','DWN stages and typed data transfers');
+
+	const pos=nodeId=>{const n=view.byId[nodeId];const left=LEFT.has(nodeId),right=RIGHT.has(nodeId);return{x:left?40:right?815:350,y:n[3],w:left?250:right?270:360,h:66}};
+
+	const edgeLayer=el('g',{});svg.append(edgeLayer);
+	for(const e of view.edges){
+		if(e.kind==='aux')continue;
+		const a=pos(e.a),b=pos(e.b),entry=b.y+e.entry;
+		const g=el('g',{class:'edge '+(e.kind==='dep'?'dep':''),'data-a':e.a,'data-b':e.b});
+		let d,tx,ty,rotate=false;
+		if(RIGHT.has(e.a)){d=`M ${a.x} ${a.y+33} H ${b.x+b.w}`;tx=728;ty=e.labelAt==='gap'?a.y+25:a.y-12}
+		else if(e.kind==='dep'){d=`M ${a.x} ${a.y+33} H ${e.lane} V ${entry} H ${b.x}`;rotate=e.labelAt==='entry';tx=e.lane-10;ty=(a.y+33+entry)/2}
+		else{d=`M ${a.x+a.w/2} ${a.y+a.h} V ${b.y}`;tx=a.x+a.w/2+15;ty=(a.y+a.h+b.y)/2+4}
+		g.append(el('path',{d,class:'hit'}));g.append(el('path',{d}));
+		if(rotate){tx=b.x-16;ty=entry}
+		// 'side': left of the lane; 'lane': right of the lane; 'entry': rotated at the target
+		if(e.labelAt==='lane')tx=e.lane+10;
+		const anchor=rotate||e.labelAt==='side'?{'text-anchor':'end'}:{};
+		g.append(el('text',{x:tx,y:ty,...anchor,...(rotate?{transform:`rotate(35 ${tx} ${ty})`}:{})},e.label));
+		g.append(el('title',{},e.detail));
+		let previousSelection=null;
+		g.addEventListener('pointerenter',()=>{previousSelection=view.selected;select(view,e.b);g.classList.add('hovered')});
+		g.addEventListener('pointerleave',()=>{g.classList.remove('hovered');if(previousSelection)select(view,previousSelection);else reset(view)});
+		edgeLayer.append(g);e.element=g;
+	}
+
+	for(const n of view.nodes){
+		const p=pos(n[0]);
+		const status=view.changed?(view.changed.includes(n[0])?' changed':' unchanged'):'';
+		const g=el('g',{class:'stage'+status,tabindex:0,role:'button','aria-label':n[1],'data-id':n[0]});
+		g.append(el('rect',{x:p.x,y:p.y,width:p.w,height:p.h}));
+		g.append(el('text',{x:p.x+16,y:p.y+27},n[1]));
+		g.append(el('text',{x:p.x+16,y:p.y+49,class:'sub'},n[2]));
+		g.addEventListener('click',()=>select(view,n[0]));
+		g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(view,n[0])}});
+		svg.append(g);
+	}
+
+	const exportY=view.byId.export[3];
+	svg.append(el('path',{d:`M 530 ${exportY+66} V ${exportY+104}`,stroke:'#3aa99f','marker-end':'url(#arrow)'}));
+	svg.append(el('text',{x:530,y:exportY+135,'text-anchor':'middle',fill:'#b7b5ac','font-size':15},'dwn.gpkg · GeoJSON · viewer/ · run.json'));
+}
+
+function select(view,id){
+	view.selected=id;
+	const n=view.byId[id];
+	for(const g of view.svg.querySelectorAll('.stage')){
+		const related=g.dataset.id===id||view.edges.some(e=>(e.a===id&&e.b===g.dataset.id)||(e.b===id&&e.a===g.dataset.id));
+		g.classList.toggle('selected',g.dataset.id===id);
+		g.classList.toggle('dim',!related);
+	}
+	for(const e of view.edges){if(e.element){e.element.classList.toggle('dim',e.a!==id&&e.b!==id);e.element.classList.toggle('active',e.a===id||e.b===id)}}
+
+	const panel=document.querySelector('#detail');panel.replaceChildren();
+	const title=document.createElement('h2');title.textContent=n[1];panel.append(title);
+	fillDetail(panel,view,id);
+}
+
+function fillDetail(panel,view,id){
+	const desc=document.createElement('p');desc.textContent=view.byId[id][4];panel.append(desc);
+	for(const[name,filter,other]of[['Inputs',e=>e.b===id,'a'],['Outputs',e=>e.a===id,'b']]){
+		const h=document.createElement('h3');h.textContent=name;panel.append(h);
+		const matches=view.edges.filter(filter);
+		if(!matches.length){const p=document.createElement('p');p.className='note';p.textContent=id==='export'?'GeoPackage, GeoJSON, viewer dataset and run metadata.':'External acquisition settings / source data.';panel.append(p)}
+		for(const e of matches){
+			const d=document.createElement('div');d.className='transfer';
+			const c=document.createElement('code');c.textContent=e.label;
+			const s=document.createElement('span');s.textContent=(name==='Inputs'?'From ':'To ')+view.byId[e[other]][1];
+			const p=document.createElement('p');p.className='note';p.textContent=e.detail;
+			d.append(c,s,p);panel.append(d);
+		}
+	}
+}
+
+// fixed-size arrow icons for the mobile list; dashed for side inputs
+function arrowIcon(dashed){
+	const color=dashed?'#a699d0':'#3aa99f';
+	const icon=el('svg',dashed?{width:16,height:12,viewBox:'0 0 16 12','aria-hidden':'true'}:{width:16,height:36,viewBox:'0 0 16 36','aria-hidden':'true'});
+	if(dashed){icon.append(el('path',{d:'M 0 6 H 10',stroke:color,'stroke-width':1.6,'stroke-dasharray':'3 2'}),el('path',{d:'M 9 1 L 16 6 L 9 11 z',fill:color}))}
+	else{icon.append(el('path',{d:'M 8 0 V 27',stroke:color,'stroke-width':1.6}),el('path',{d:'M 3 26 L 8 35 L 13 26 z',fill:color}))}
+	return icon;
+}
+
+// narrow screens: the main column as a vertical list, with side inputs listed on the stage that receives them
+function buildFlow(view){
+	const list=document.getElementById('flow-'+view.id);
+	const stages=view.nodes.filter(n=>!LEFT.has(n[0])&&!RIGHT.has(n[0])).sort((a,b)=>a[3]-b[3]);
+
+	stages.forEach((n,index)=>{
+		if(index>0){
+			const transfer=view.edges.find(e=>e.kind==='main'&&e.a===stages[index-1][0]&&e.b===n[0]);
+			const hop=document.createElement('li');hop.className='hop';hop.append(arrowIcon(false));
+			if(transfer){const c=document.createElement('code');c.textContent=transfer.label;hop.append(c)}
+			list.append(hop);
+		}
+
+		const status=view.changed?(view.changed.includes(n[0])?' changed':' unchanged'):'';
+		const card=document.createElement('li');card.className='card'+status;card.dataset.id=n[0];
+		const head=document.createElement('button');head.className='card-head';head.setAttribute('aria-expanded','false');
+		const title=document.createElement('span');title.className='title';title.textContent=n[1];
+		const sub=document.createElement('span');sub.className='sub';sub.textContent=n[2];
+		head.append(title,sub);card.append(head);
+
+		const sideInputs=view.edges.filter(e=>e.kind==='dep'&&e.b===n[0]);
+		if(sideInputs.length){
+			const sides=document.createElement('ul');sides.className='sides';
+			for(const e of sideInputs){
+				const item=document.createElement('li');item.className='dep';
+				const c=document.createElement('code');c.textContent=e.label;
+				const from=document.createElement('span');from.className='from';from.textContent='from '+view.byId[e.a][1];
+				const text=document.createElement('div');text.append(c,from);
+				item.append(arrowIcon(true),text);sides.append(item);
+			}
+			card.append(sides);
+		}
+
+		const detail=document.createElement('div');detail.className='card-detail';detail.hidden=true;card.append(detail);
+		head.addEventListener('click',()=>{
+			const open=head.getAttribute('aria-expanded')!=='true';
+			collapseCards(view);
+			if(!open)return;
+			fillDetail(detail,view,n[0]);detail.hidden=false;
+			head.setAttribute('aria-expanded','true');card.classList.add('open');
+		});
+		list.append(card);
+	});
+
+	const tail=document.createElement('li');tail.className='hop';tail.append(arrowIcon(false));
+	const outputs=document.createElement('span');outputs.textContent='dwn.gpkg · GeoJSON · viewer/ · run.json';tail.append(outputs);
+	list.append(tail);
+}
+
+function collapseCards(view){
+	for(const card of document.querySelectorAll('#flow-'+view.id+' .card.open')){
+		card.classList.remove('open');
+		card.querySelector('.card-head').setAttribute('aria-expanded','false');
+		const detail=card.querySelector('.card-detail');detail.hidden=true;detail.replaceChildren();
+	}
+}
+
+function reset(view){
+	view.selected=null;
+	document.querySelector('#detail').innerHTML=view.initial;
+	view.svg.querySelectorAll('.dim,.selected,.active').forEach(e=>e.classList.remove('dim','selected','active'));
+	collapseCards(view);
+}
+
+function show(id){
+	active=views[id];
+	for(const v of Object.values(views)){
+		v.svg.classList.toggle('hidden',v!==active);
+		document.getElementById('flow-'+v.id).classList.toggle('hidden',v!==active);
+		document.getElementById('tab-'+v.id).setAttribute('aria-selected',v===active);
+	}
+	document.querySelector('#subtitle').textContent=active.subtitle;
+	document.querySelector('#legend').innerHTML=active.legend;
+	reset(active);
+}
+
+document.querySelector('#markers').innerHTML=markers;
+for(const id of ['current','planned']){build(id);buildFlow(views[id])}
+show('current');
+document.querySelector('#tab-current').onclick=()=>show('current');
+document.querySelector('#tab-planned').onclick=()=>show('planned');
+document.querySelector('#reset').onclick=()=>reset(active);
+document.querySelector('.diagram').addEventListener('click',e=>{if(!e.target.closest('.stage,.edge,.card'))reset(active)});
+document.querySelector('#deps').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);e.target.textContent='Side inputs: '+(on?'on':'off');document.querySelectorAll('svg .dep, .flow .dep').forEach(g=>g.classList.toggle('hidden',!on))};
+</script></body></html>
