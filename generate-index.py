@@ -169,13 +169,6 @@ def collect_artifacts() -> list[tuple[str, str]]:
             modified = git_modified_time(path) * 1_000_000_000
         name = path.relative_to(SCRIPT_DIR / "artifacts").as_posix()
         href = quote(path.relative_to(SCRIPT_DIR).as_posix(), safe="/")
-
-        # a folder artifact is a multi-file site: list it once, by its index.html
-        if "/" in name:
-            if path.name != "index.html":
-                continue
-            name = name.removesuffix("index.html")
-            href = href.removesuffix("index.html")
         ranked.append((modified, name, href))
 
     ranked.sort(key=lambda entry: (-entry[0], entry[1].lower()))
