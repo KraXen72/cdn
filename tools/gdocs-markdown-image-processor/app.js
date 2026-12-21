@@ -28,8 +28,13 @@ const imageFolderInput = document.getElementById('image-folder');
 const imageCount = document.getElementById('image-count');
 const exportStatus = document.getElementById('export-status');
 const locationInputs = Array.from(document.querySelectorAll('input[name="image-location"]'));
+const inputCard = input.closest('.card');
+const MARKDOWN_FILE_REGEX = /\.(md|markdown|mdown|mkd|txt)$/i;
 let previewUrls = [];
 let inputTimer;
+let fileDragDepth = 0;
+// name of the last dropped file, so a later drop may replace it but never a name the user typed
+let droppedDocumentName = '';
 
 /** Applies the stored theme, or follows the operating-system preference when unset. */
 function initializeTheme() {
@@ -407,6 +412,65 @@ copyCleanedBtn.addEventListener('click', async () => {
 	}
 });
 downloadZipBtn.addEventListener('click', downloadZip);
+
+function isFileDrag(event) {
+	return Array.from(event.dataTransfer?.types || []).includes('Files');
+}
+
+function setDropHighlight(active) {
+	inputCard.classList.toggle('drop-active', active);
+}
+
+/** Loads a dropped Markdown file into the input and uses its name for the export when none was typed. */
+async function loadDroppedFile(file) {
+	hideError();
+	const isMarkdown = MARKDOWN_FILE_REGEX.test(file.name) || file.type.startsWith('text/');
+	if (!isMarkdown) {
+		showError(`“${file.name}” is not a Markdown file.`);
+		return;
+	}
+
+	try {
+		input.value = await file.text();
+	} catch {
+		showError(`Could not read “${file.name}”.`);
+		return;
+	}
+
+	const typedName = documentNameInput.value.trim();
+	if (!typedName || typedName === droppedDocumentName) {
+		documentNameInput.value = file.name;
+		droppedDocumentName = file.name;
+	}
+	processInput();
+}
+
+// handle file drops anywhere on the page, so a missed drop does not navigate away from the tool
+window.addEventListener('dragenter', (event) => {
+	if (!isFileDrag(event)) return;
+	event.preventDefault();
+	fileDragDepth += 1;
+	setDropHighlight(true);
+});
+window.addEventListener('dragover', (event) => {
+	if (!isFileDrag(event)) return;
+	event.preventDefault();
+	event.dataTransfer.dropEffect = 'copy';
+});
+window.addEventListener('dragleave', (event) => {
+	if (!isFileDrag(event)) return;
+	fileDragDepth = Math.max(0, fileDragDepth - 1);
+	if (fileDragDepth === 0) setDropHighlight(false);
+});
+window.addEventListener('drop', (event) => {
+	if (!isFileDrag(event)) return;
+	event.preventDefault();
+	fileDragDepth = 0;
+	setDropHighlight(false);
+	const [file] = event.dataTransfer.files;
+	if (file) loadDroppedFile(file);
+});
+
 for (const radio of locationInputs) {
 	radio.addEventListener('change', () => {
 		imageFolderInput.disabled = radio.value === 'same' && radio.checked;

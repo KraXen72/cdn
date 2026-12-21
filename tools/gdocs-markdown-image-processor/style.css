@@ -166,6 +166,16 @@ h1 {
 	padding: 1.25rem;
 }
 
+.card.drop-active {
+	border-color: var(--flexoki-cyan);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--flexoki-cyan) 40%, transparent);
+}
+
+.card.drop-active textarea {
+	border-color: var(--flexoki-cyan);
+	background: color-mix(in srgb, var(--flexoki-cyan) 8%, var(--bg));
+}
+
 .card-header {
 	display: flex;
 	justify-content: space-between;
