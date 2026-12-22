@@ -9,7 +9,7 @@
 "format": 1,
 "id": "com.zam.wyrm-hunt",
 "name": "Wyrm Hunt",
-"version": "1.16.0",
+"version": "1.16.1",
 "description": "Asymmetric hex card game for two players in the room: one dragon against three dwarves on a 3D board, with practice games against the computer and an invite card you can post to the chat.",
 "author": "Zam",
 "capabilities": [
@@ -29,9 +29,29 @@
 ]
 }
 </script>
-<link rel="stylesheet" href="assets/style-d27ef9d1f7.css">
+<style>@font-face{font-family:Almendra SC;font-weight:400;src:url(assets/almendra-sc-latin-400-normal-ce49fe4bec.woff2)format("woff2")}html{background:#120e0b}#loading{z-index:1000;text-align:center;color:#dcc496;background:radial-gradient(80% 60% at 50% 42%,#4a1a10,#1f110b 60%,#120e0b);flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;font:17px/1.4 Almendra SC,Georgia,serif;transition:opacity .35s ease-out;display:flex;position:fixed;inset:0}#loading.done{opacity:0;pointer-events:none}#loading svg{color:#c8452f;filter:drop-shadow(0 0 18px #ff6e2880);width:88px;height:88px}#loading .title{color:#e6bd62;font-size:46px;line-height:1}#loading .track{background:#00000080;border-radius:4px;width:min(260px,70%);height:8px;margin-top:8px;overflow:hidden;box-shadow:0 0 0 1px #d6a64666}#loading .bar{border-radius:inherit;background:linear-gradient(90deg,#9e2a1e,#f4d88a);height:100%;transition:transform .6s ease-out;animation:8s cubic-bezier(.1,.7,.3,1) both loading-start;transform:translate(-100%)}@keyframes loading-start{0%{transform:translate(-100%)}to{transform:translate(-60%)}}#loading.failed .track{display:none}</style>
 </head>
 <body>
+<div id="loading">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M200.95 18.69c-6.98.08-14.64.77-22.85 1.9 27.57 20.46 51.1 45.25 67.6 70.52q2.48 0 4.95.05c18.06.39 35.49 2.9 53.22 7.2-15.7-28.46-29.94-50.19-47.45-63.22-13.82-10.28-30.07-16.17-52.52-16.45q-1.45-.03-2.95 0m-91.66 22.96-2.2.02c-14.04.3-29.36 3.92-46.86 11.13 56.18 18.8 106.99 50.47 133.9 83.58 18.39-5.13 29.45-14.72 36.46-28.81-34.75-29.39-62.47-51.38-89.94-60.61a97 97 0 0 0-31.36-5.31m-.2 52.78c-39.43 6.76-74.74 31.86-87.83 74.2v322.34H234C100.35 442.58 61.2 206.49 187.12 230.1c5.83-14.16 9.92-28.02 11.01-41.46l18.63 1.52c-1.68 20.6-8.83 40.5-18.03 59.94-.73 2.04-1.47 4.12-2.19 6.07 32.84 85.24 113.77 160.69 169.5 168.2q1.37.05 2.95-.1c17.02 1.04 35.86-4.22 52.2-22.3l8-8.83-10.48-5.66c-6.5-3.51-14.29-7.1-18.17-10.92-1.94-1.92-2.79-3.47-3.07-5.2-.28-1.72-.13-4.22 2.23-8.58l10.67-19.65-21.48 6.22c-6.3 1.83-17.3-3.03-23.23-10.7-2.96-3.85-4.4-7.92-4.38-10.85.02-2.94.72-5.13 4.74-8.05l19.46-14.13-23.89-2.72c-9.97-1.13-16.37-6.66-19.17-12.3-2.8-5.63-2.3-10.08 1.38-13.3l12.2-10.68-15.36-5.2c-6.71-2.28-10.3-7.56-10.35-10.64-.03-1.37.24-2.66 1.84-4.47 10.93-2.4 21.26-.45 28.09 6.37 6.15 6.15 8.35 15.13 6.98 24.83 8.55-2.25 16.98-1.61 24.1 2.5 9.35 5.38 14.65 15.69 15.68 27.96 15.2-10.13 32.15-12.72 45.26-5.16 15.47 8.92 21.36 29.51 16.8 51.75 24-33.36 34.6-75.72 5.62-120.43-46.72-4.44-81.7-30.68-93.3-67.64-5.02-16.02-21.28-28.67-42-37.9l-.07.21c-29.74-10.82-55.58-17.35-82.6-18.73l.07.15q-3.45-.14-6.76-.17c-9.53 22.88-28.66 39.9-57.43 46.06l-5.91 1.26-3.58-4.87c-14.21-19.33-41.23-40.45-74-58.07zm156.2 65.26c27.94-.07 44.88 11.62 42.1 44.45-35.84 3.4-51.93-16.68-63.07-42.63 7.5-1.15 14.53-1.8 20.98-1.82m48.42 66.37c3.7.07 7.14.99 10.01 2.8a35 35 0 0 0-4.16 3.55c-5.25 5.24-8.09 12.12-7.96 18.74.19 9.32 5.27 17.19 12.68 22.56-3.14 8.1-2.45 17.46 1.41 25.22 3.81 7.67 10.54 14.28 19.3 18.4a27 27 0 0 0-2.4 10.33c-.06 8.4 3.38 16.04 8.28 22.39 6.79 8.81 16.86 15.94 28.02 17.91-.18 2.18-.2 4.33.14 6.4 1.05 6.45 4.51 11.67 8.38 15.49a53 53 0 0 0 10.8 7.99c-6.35 4.8-12.42 7.06-18.63 7.79-6.51-7.94-9.7-19.08-9.4-31.45-11.77 6.17-24.22 7.15-34.13 1.44-14.66-8.46-19.39-29.04-13.18-50.33-11.34 2.77-22.13.92-29.19-6.14-8.87-8.86-9.53-23.62-3.1-37.95a17.3 17.3 0 0 1-9.52-4.72c-8.8-8.8-5.77-26.1 6.78-38.63 7.84-7.83 17.54-11.95 25.87-11.8z"/></svg>
+<div class="title">Wyrm Hunt</div>
+<div class="track"><div class="bar"></div></div>
+<div id="loading-text" role="status">Opening the gates</div>
+</div>
+<script>
+(() => {
+const fail = () => {
+const screen = document.querySelector("#loading:not([data-started])");
+if (!screen) return;
+screen.classList.add("failed");
+document.getElementById("loading-text").textContent = "The game could not load. Close it and open it again.";
+};
+// capturing, so it also hears a script file that fails to download
+addEventListener("error", fail, true);
+addEventListener("unhandledrejection", fail);
+})();
+</script>
+<link rel="stylesheet" href="assets/style-e4b37ec44e.css">
 <div id="stage" aria-label="Wyrm Hunt board. Pick a card, then a glowing hex or dwarf. Drag with the right mouse button or one finger to turn the view."></div>
 <div id="app"></div>
 <template id="credits"><ul><li>Dragon: <a href="https://poly.pizza/m/WIOTISRjeX" target="_blank" rel="noopener">Dragon Rigged</a> by na3ee1, recoloured and reposed. <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</li><li>Icons: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> by Delapouite, Lorc, Carl Olsen, faithtoken, Skoll, recoloured. <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</li><li>Dragon move icon: <a href="https://github.com/mdrakibshekh/uix-icons" target="_blank" rel="noopener">UIX Icons</a> by Rakib Shekh, recoloured. <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT</a>.</li><li>Dwarves: <a href="https://kaylousberg.com" target="_blank" rel="noopener">KayKit Adventurers Character Pack</a> by Kay Lousberg. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>.</li><li>Valley tiles and scenery: <a href="https://kaylousberg.com" target="_blank" rel="noopener">KayKit Medieval Hexagon Pack</a> by Kay Lousberg. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>.</li><li>UI sounds: <a href="https://kenney.nl" target="_blank" rel="noopener">Casino Audio, RPG Audio, UI Audio and Interface Sounds</a> by Kenney. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>.</li><li>Lobby music: <a href="https://opengameart.org/users/randommind" target="_blank" rel="noopener">The Bard's Tale</a> by RandomMind. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>.</li><li>Game music: <a href="https://opengameart.org/users/randommind" target="_blank" rel="noopener">Medieval: Battle</a> by RandomMind. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>.</li></ul><details><summary>Code and fonts</summary><ul><li>3D rendering: <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> by three.js authors, MIT.</li><li>Screen effects: <a href="https://github.com/pmndrs/postprocessing" target="_blank" rel="noopener">postprocessing</a> by Raoul van Rüschen, Zlib.</li><li>Fast ray casting: <a href="https://github.com/gkjohnson/three-mesh-bvh#readme" target="_blank" rel="noopener">three-mesh-bvh</a> by Garrett Johnson, MIT.</li><li>Turn state machine: <a href="https://github.com/matthewp/robot#readme" target="_blank" rel="noopener">robot3</a> by Matthew Phillips, BSD-2-Clause.</li><li>Interface: <a href="https://solidjs.com" target="_blank" rel="noopener">SolidJS</a> by Ryan Carniato, MIT.</li><li>Model decompression: <a href="https://github.com/zeux/meshoptimizer" target="_blank" rel="noopener">meshoptimizer</a> by Arseny Kapoulkine, MIT.</li><li>Font: <a href="https://fontsource.org/fonts/almendra" target="_blank" rel="noopener">Almendra</a> by Ana Sanfelippo, OFL-1.1.</li><li>Font: <a href="https://fontsource.org/fonts/almendra-sc" target="_blank" rel="noopener">Almendra SC</a> by Ana Sanfelippo, OFL-1.1.</li></ul><p>Wyrm Hunt is free software under GPL-3.0-only. Source: <a href="https://github.com/az4521/zam-plugins" target="_blank" rel="noopener">https://github.com/az4521/zam-plugins</a></p><details><summary>Licence texts</summary><pre>== UIX Icons ==
@@ -1081,6 +1101,6 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 &lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.</pre></details></details></template>
-<script src="assets/game-f4b16e7489.js"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))</script>
+<script src="assets/game-8b7971cdf0.js"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))</script>
 </body>
 </html>
