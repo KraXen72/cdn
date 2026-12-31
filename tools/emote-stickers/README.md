@@ -1,31 +1,35 @@
 # emote-stickers
 
-Turns the emotes of a Discord server that is bridged to Matrix with
-[Out Of Your Element](https://gitdab.com/cadence/out-of-your-element) into WhatsApp sticker packs.
-Conversion is done by [sticker-convert](https://github.com/laggykiller/sticker-convert).
+A web page that turns the emotes of a Discord server into WhatsApp sticker packs. The server must be
+bridged to Matrix with [Out Of Your Element](https://gitdab.com/cadence/out-of-your-element), and your
+Matrix account must have joined its space. It runs entirely in the browser and needs Chrome or another
+Chromium-based browser.
 
-You need [uv](https://docs.astral.sh/uv/) on a computer, the
-[Sticker Maker](https://play.google.com/store/apps/details?id=com.marsvard.stickermakerforwhatsapp)
-app on your phone, and a Matrix account that has joined the server's space.
+1. Open <https://kraxen72.github.io/cdn/tools/emote-stickers/> on your phone and sign in to Matrix.
+2. Pick the server.
+3. Save one pack, open the `.wastickers` file with
+   [Sticker Maker](https://play.google.com/store/apps/details?id=com.marsvard.stickermakerforwhatsapp)
+   and add it to WhatsApp.
+4. Adjust the size if needed, then save the remaining packs.
 
-1. Try a few emotes first:
-
-   ```sh
-   uv run emote_stickers.py @you:example.org "server name" --limit 10
-   ```
-
-2. Send the `.wastickers` files from `stickers/` to your phone, open them with Sticker Maker and add
-   them to WhatsApp.
-3. If the size looks wrong, change it with `--size` (default 64). Then run again without `--limit`.
-
-The script asks for your Matrix password, signs in as a temporary device and signs out when done.
-If your account has no password (for example, it uses single sign-on), set an access token in the
-`MATRIX_TOKEN` environment variable instead.
+Your password goes only to your homeserver. The page signs out once it has downloaded the emotes. If you
+close it earlier, a session named "Emote stickers" stays in your account and you can remove it there.
 
 ## Sticker size
 
-WhatsApp requires every sticker to be 512×512 pixels and draws them all at the same size. The script
+WhatsApp requires every sticker to be 512×512 pixels and draws them all at the same size. The page
 makes emotes look small by surrounding them with transparent padding. The message still takes up the
 height of a full sticker, and emotes also look small in WhatsApp's sticker picker.
 
-`--size` assumes WhatsApp draws a sticker about 160 units wide, which is an estimate.
+The size setting assumes WhatsApp draws a sticker about 160 units wide, which is an estimate.
+
+## Development
+
+| Action | Command |
+| --- | --- |
+| Run | `python3 -m http.server` in this folder, then open <http://localhost:8000> |
+
+- `matrix.js` signs in and reads the emote pack.
+- `stickers.js` converts emotes and builds the `.wastickers` files.
+- `webp.js` assembles animated WebP files, which browsers cannot encode themselves.
+- `app.js` connects these to the page.

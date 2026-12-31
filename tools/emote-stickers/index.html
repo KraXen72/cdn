@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Emote stickers</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"
+    integrity="sha384-DT0Ls0mO7JmjTnT+oBuMhEJzYJO1zUqzuuMXNdnOmOQRIpN2BgSjvBV/j50NngIT" crossorigin="anonymous"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Emote stickers</h1>
+    <button id="sign-out" type="button" class="quiet" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <p id="status" role="status" hidden></p>
+    <progress id="progress" hidden></progress>
+
+    <form id="account-form">
+      <h2><span class="step">1</span>Matrix account</h2>
+      <label for="user">Matrix ID</label>
+      <input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"
+        placeholder="@name:example.org" pattern="@[^:]+:.+" required>
+      <button type="submit">Next</button>
+    </form>
+
+    <form id="login-form" hidden>
+      <h2><span class="step">1</span>Sign in to <span id="server-name"></span></h2>
+      <div id="password-login">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password">
+        <button type="submit">Sign in</button>
+      </div>
+      <button id="sso-login" type="button">Sign in on your server's page</button>
+    </form>
+
+    <section id="server-section" hidden>
+      <h2><span class="step">2</span>Server</h2>
+      <div id="servers" class="list"></div>
+    </section>
+
+    <section id="pack-section" hidden>
+      <h2><span class="step">3</span>Save packs</h2>
+      <label for="size">Emote size: <output id="size-label" for="size"></output></label>
+      <input id="size" type="range" min="32" max="160" step="8" value="64">
+      <p>Try one pack in WhatsApp before saving the rest. Open each saved file with
+        <a href="https://play.google.com/store/apps/details?id=com.marsvard.stickermakerforwhatsapp">Sticker Maker</a>.</p>
+      <div id="packs" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>
