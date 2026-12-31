@@ -7,14 +7,18 @@ Chromium-based browser.
 
 1. Open <https://kraxen72.github.io/cdn/tools/emote-stickers/> on your phone and sign in to Matrix.
 2. Pick the server. To include emotes from your personal pack or from other rooms' packs, enter their
-   names first. They go at the start of the server's packs.
+   names first. They get their own pack.
 3. Save one pack, open the `.wastickers` file with
    [Sticker Maker](https://play.google.com/store/apps/details?id=com.marsvard.stickermakerforwhatsapp)
    and add it to WhatsApp.
 4. Adjust the size if needed, then save the remaining packs.
 
+Tap an emote to save it as a single image, for adding to a pack by hand.
+
 Your password goes only to your homeserver. The page signs out once it has downloaded the emotes. If you
 close it earlier, a session named "Emote stickers" stays in your account and you can remove it there.
+
+WhatsApp needs at least 3 stickers in a pack. A pack with fewer emotes also gets larger versions of them.
 
 ## Sticker size
 

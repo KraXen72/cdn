@@ -1,5 +1,5 @@
 import { findHomeserver, mapParallel, MatrixClient } from "./matrix.js";
-import { createPackFile, isAnimated, isSupported, MIN_PACK_SIZE, splitIntoPacks } from "./stickers.js";
+import { convertEmote, createPackFile, createPacks, isAnimated, isSupported } from "./stickers.js";
 
 // remembers the homeserver while its sign-in page is open
 const SSO_HOMESERVER_KEY = "emote-stickers-homeserver";
@@ -99,50 +99,34 @@ async function downloadEmotes(emotes) {
 	});
 }
 
-/** Return the server's emotes, preceded by the extra ones the user asked for. */
-async function collectEmotes(server) {
+/** Find the extra emotes the user asked for in their other packs. */
+async function findExtraEmotes() {
 	const shortcodes = getElement("extra-emotes").value.split(/[\s,:]+/).filter(Boolean);
-	if (shortcodes.length === 0) return server.emotes;
-
-	const extraEmotes = await client.findEmotes(shortcodes);
-	const extraUrls = new Set(extraEmotes.map((emote) => emote.url));
-	return [...extraEmotes, ...server.emotes.filter((emote) => !extraUrls.has(emote.url))];
+	return shortcodes.length > 0 ? client.findEmotes(shortcodes) : [];
 }
 
 async function showPacks(server) {
-	const emotes = await downloadEmotes(await collectEmotes(server));
+	const extraEmotes = await findExtraEmotes();
+	const emotes = await downloadEmotes([...extraEmotes, ...server.emotes]);
 
 	// converting happens on the device, so the session is no longer needed
 	await client.signOut();
 	getElement("sign-out").hidden = true;
 
-	// WhatsApp does not allow static and animated stickers in one pack
-	const groups = {
-		static: emotes.filter((emote) => !emote.animated),
-		animated: emotes.filter((emote) => emote.animated),
-	};
-	const packs = Object.entries(groups).flatMap(([kind, group]) =>
-		splitIntoPacks(group).map((packEmotes, index) => ({
-			title: `${server.name} ${kind} ${index + 1}`,
-			emotes: packEmotes,
-		})));
+	const packs = [
+		...createPacks("Extra emotes", emotes.slice(0, extraEmotes.length)),
+		...createPacks(server.name, emotes.slice(extraEmotes.length)),
+	];
 
 	getElement("packs").replaceChildren(...packs.map(createPackCard));
 	showSections("pack-section");
 }
 
 function createPackCard(pack) {
-	const count = pack.emotes.length;
-	const warning = count < MIN_PACK_SIZE ? `, WhatsApp needs ${MIN_PACK_SIZE}: add more in Sticker Maker` : "";
-	const thumbnails = pack.emotes.map(({ shortcode, blob }) => {
-		const src = URL.createObjectURL(blob);
-		return createElement("img", { src, alt: shortcode, title: shortcode, onload: () => URL.revokeObjectURL(src) });
-	});
-
 	return createElement("article", { className: "pack" },
 		createElement("h3", { textContent: pack.title }),
-		createElement("p", { textContent: `${count} emotes${warning}` }),
-		createElement("div", { className: "thumbnails" }, ...thumbnails),
+		createElement("p", { textContent: `${pack.emotes.length} stickers` }),
+		createElement("div", { className: "thumbnails" }, ...pack.emotes.map(createEmoteButton)),
 		createElement("button", {
 			type: "button",
 			textContent: "Save pack",
@@ -150,13 +134,31 @@ function createPackCard(pack) {
 		}));
 }
 
+function createEmoteButton(emote) {
+	const src = URL.createObjectURL(emote.blob);
+	const image = createElement("img", { src, alt: emote.shortcode, onload: () => URL.revokeObjectURL(src) });
+	return createElement("button", {
+		type: "button",
+		title: `Save ${emote.shortcode}`,
+		onclick: () => run(`Converting ${emote.shortcode}…`, () => saveEmote(emote)),
+	}, image);
+}
+
+async function saveEmote(emote) {
+	const sticker = await convertEmote(emote, Number(sizeInput.value));
+	saveFile(new Blob([sticker], { type: "image/webp" }), emote.shortcode, "webp");
+}
+
 async function savePack(pack) {
 	setProgress(0, pack.emotes.length);
 	const file = await createPackFile(pack, Number(sizeInput.value), (count) => setProgress(count, pack.emotes.length));
+	saveFile(file, pack.title, "wastickers");
+}
 
+function saveFile(file, name, extension) {
 	const url = URL.createObjectURL(file);
-	const fileName = pack.title.replace(/[^\p{L}\p{N}_-]+/gu, "-");
-	createElement("a", { href: url, download: `${fileName}.wastickers` }).click();
+	const fileName = name.replace(/[^\p{L}\p{N}_-]+/gu, "-");
+	createElement("a", { href: url, download: `${fileName}.${extension}` }).click();
 	setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 

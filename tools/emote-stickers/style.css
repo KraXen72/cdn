@@ -87,7 +87,8 @@ button:disabled { opacity: 0.5; }
 .pack h3 { margin: 0; font-size: 16px; }
 .pack p { margin: 2px 0 8px; color: var(--text-muted); }
 .thumbnails { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.thumbnails img { width: 32px; height: 32px; object-fit: contain; }
+.thumbnails button { width: 46px; padding: 6px; background: none; }
+.thumbnails img { display: block; width: 32px; height: 32px; object-fit: contain; }
 
 progress { width: 100%; accent-color: var(--cyan); }
 #status.error { padding: 10px 12px; border: 1px solid var(--red); border-radius: 8px; overflow-wrap: anywhere; }

@@ -8,7 +8,10 @@ const MAX_ANIMATED_BYTES = 500_000;
 const MAX_ANIMATION_DURATION = 10_000;
 const MIN_FRAME_DURATION = 8;
 const MAX_PACK_SIZE = 30;
-export const MIN_PACK_SIZE = 3;
+const MIN_PACK_SIZE = 3;
+
+// sizes of the additional stickers in a pack with too few emotes, relative to the chosen size
+const LARGER_SCALES = [1.5, 2];
 
 // estimated width of a sticker in a WhatsApp chat, in the same units as the emote size setting
 const WHATSAPP_STICKER_SIZE = 160;
@@ -36,10 +39,34 @@ export async function isAnimated(blob) {
 }
 
 /** Split emotes evenly, so the last pack does not fall below WhatsApp's minimum size. */
-export function splitIntoPacks(emotes) {
+function splitIntoPacks(emotes) {
 	const packCount = Math.ceil(emotes.length / MAX_PACK_SIZE);
 	const getBoundary = (index) => Math.floor((index * emotes.length) / packCount);
 	return Array.from({ length: packCount }, (_, index) => emotes.slice(getBoundary(index), getBoundary(index + 1)));
+}
+
+/** Add larger versions of the emotes until the pack reaches WhatsApp's minimum size. */
+function fillPack(emotes) {
+	const filled = [...emotes];
+	for (const scale of LARGER_SCALES) {
+		if (filled.length >= MIN_PACK_SIZE) break;
+		filled.push(...emotes.map((emote) => ({ ...emote, scale })));
+	}
+
+	return filled;
+}
+
+/** Arrange emotes into packs. WhatsApp does not allow static and animated stickers in one pack. */
+export function createPacks(name, emotes) {
+	const groups = {
+		static: emotes.filter((emote) => !emote.animated),
+		animated: emotes.filter((emote) => emote.animated),
+	};
+	return Object.entries(groups).flatMap(([kind, group]) =>
+		splitIntoPacks(group).map((packEmotes, index) => ({
+			title: `${name} ${kind} ${index + 1}`,
+			emotes: fillPack(packEmotes),
+		})));
 }
 
 /** Fit an image into a centered box. Coordinates are even, as animated WebP requires. */
@@ -134,8 +161,9 @@ async function convertAnimated(decoder, emoteSize) {
 }
 
 /** Convert an emote to a WhatsApp sticker, padded so it appears at `size` in the chat. */
-async function convertEmote(emote, size) {
-	const emoteSize = (CANVAS_SIZE * size) / WHATSAPP_STICKER_SIZE;
+export async function convertEmote(emote, size) {
+	const scaledSize = Math.min(size * (emote.scale ?? 1), WHATSAPP_STICKER_SIZE);
+	const emoteSize = (CANVAS_SIZE * scaledSize) / WHATSAPP_STICKER_SIZE;
 	const decoder = await openDecoder(emote.blob);
 	try {
 		return emote.animated ? await convertAnimated(decoder, emoteSize) : await convertStatic(decoder, emoteSize);
