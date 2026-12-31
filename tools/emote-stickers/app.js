@@ -99,8 +99,18 @@ async function downloadEmotes(emotes) {
 	});
 }
 
+/** Return the server's emotes, preceded by the extra ones the user asked for. */
+async function collectEmotes(server) {
+	const shortcodes = getElement("extra-emotes").value.split(/[\s,:]+/).filter(Boolean);
+	if (shortcodes.length === 0) return server.emotes;
+
+	const extraEmotes = await client.findEmotes(shortcodes);
+	const extraUrls = new Set(extraEmotes.map((emote) => emote.url));
+	return [...extraEmotes, ...server.emotes.filter((emote) => !extraUrls.has(emote.url))];
+}
+
 async function showPacks(server) {
-	const emotes = await downloadEmotes(server.emotes);
+	const emotes = await downloadEmotes(await collectEmotes(server));
 
 	// converting happens on the device, so the session is no longer needed
 	await client.signOut();

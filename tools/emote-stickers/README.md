@@ -6,7 +6,8 @@ Matrix account must have joined its space. It runs entirely in the browser and n
 Chromium-based browser.
 
 1. Open <https://kraxen72.github.io/cdn/tools/emote-stickers/> on your phone and sign in to Matrix.
-2. Pick the server.
+2. Pick the server. To include emotes from your personal pack or from other rooms' packs, enter their
+   names first. They go at the start of the server's packs.
 3. Save one pack, open the `.wastickers` file with
    [Sticker Maker](https://play.google.com/store/apps/details?id=com.marsvard.stickermakerforwhatsapp)
    and add it to WhatsApp.
